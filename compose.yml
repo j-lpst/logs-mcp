@@ -1,0 +1,28 @@
+services:
+  logs-mcp:
+    build:
+      context: .
+      containerfile: Containerfile
+    environment:
+      MCP_HOST: "0.0.0.0"
+      MCP_PORT: "8000"
+    # --userns host
+    # no user-namespace mapping, so host system GIDs
+    # are preserved instead of being unmappable
+    #
+    # --group-add keep-groups
+    # join the invoking user's supplementary groups
+    # (incl. systemd-journal), making the
+    # 640 root:systemd-journal files group-readable
+    userns_mode: host
+    group_add:
+      - keep-groups
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./mcp-server.py:/app/mcp-server.py:ro
+      - /var/log:/var/log:ro
+      - /var/log/journal:/var/log/journal:ro
+      - /etc/machine-id:/etc/machine-id:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /run/systemd/journal:/run/systemd/journal:ro
